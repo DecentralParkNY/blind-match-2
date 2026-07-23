@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blur — fall for the mind first</title>
+<style>
+  :root{
+    --ink:#0b0714;
+    --veil:#1a1030;
+    --glow:#b98bff;
+    --hot:#ff7ac6;
+    --mist:#7de3ff;
+    --paper:#f3ecff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Georgia",serif;
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(255,122,198,.28), transparent 60%),
+      radial-gradient(900px 600px at 5% 110%, rgba(125,227,255,.22), transparent 55%),
+      var(--ink);
+    color:var(--paper);
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    overflow-x:hidden;
+  }
+
+  .phone{
+    width:390px;
+    max-width:100%;
+    background:linear-gradient(180deg,#140b24,#0c0716);
+    border:1px solid rgba(185,139,255,.28);
+    border-radius:42px;
+    padding:26px 24px 30px;
+    box-shadow:0 40px 120px rgba(120,60,200,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    position:relative;
+    overflow:hidden;
+  }
+  .phone::before{
+    content:"";
+    position:absolute;left:50%;top:14px;transform:translateX(-50%);
+    width:120px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);
+  }
+
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    margin-top:14px;
+  }
+  .dot{
+    width:12px;height:12px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, var(--hot), var(--glow));
+    box-shadow:0 0 18px var(--hot);
+    filter:blur(.4px);
+  }
+  .brand h1{
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-weight:800;letter-spacing:-1px;font-size:26px;
+    background:linear-gradient(90deg,var(--hot),var(--glow),var(--mist));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand span{margin-left:auto;font:600 11px/1 "Helvetica Neue",Arial,sans-serif;color:var(--glow);opacity:.7;letter-spacing:2px}
+
+  .pitch{
+    margin:26px 2px 22px;
+    font-size:27px;line-height:1.22;font-weight:400;
+    letter-spacing:-.3px;
+  }
+  .pitch em{font-style:normal;color:var(--hot)}
+
+  .card{
+    position:relative;
+    border-radius:26px;
+    padding:26px 22px;
+    background:linear-gradient(160deg, rgba(185,139,255,.18), rgba(125,227,255,.06));
+    border:1px solid rgba(185,139,255,.25);
+    min-height:250px;
+    overflow:hidden;
+    display:flex;flex-direction:column;justify-content:flex-end;
+  }
+  .face{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(120px 150px at 50% 38%, rgba(255,122,198,.55), transparent 70%),
+      radial-gradient(200px 200px at 50% 40%, rgba(125,227,255,.35), transparent 72%),
+      linear-gradient(180deg,#2a1746,#150b28);
+    transition:filter .6s ease, transform .6s ease;
+    filter:blur(26px) saturate(1.3);
+  }
+  .face::after{
+    content:"";position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);
+    width:130px;height:150px;border-radius:50% 50% 48% 48%;
+    background:radial-gradient(circle at 40% 35%, rgba(255,255,255,.35), rgba(120,60,180,.15) 60%, transparent);
+  }
+  .card.reveal .face{filter:blur(3px) saturate(1.1);}
+
+  .who{position:relative;z-index:2}
+  .who .line{
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    text-transform:uppercase;letter-spacing:3px;font-size:10px;color:var(--mist);opacity:.8;
+  }
+  .who .name{
+    font-size:22px;margin-top:6px;font-weight:700;
+    font-family:"Helvetica Neue",Arial,sans-serif;letter-spacing:-.3px;
+  }
+  .who .quote{margin-top:8px;font-size:15px;line-height:1.4;opacity:.92;font-style:italic}
+  .badge{
+    position:absolute;top:16px;left:16px;z-index:2;
+    font:700 10px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:1.5px;
+    padding:7px 11px;border-radius:99px;
+    background:rgba(11,7,20,.55);border:1px solid rgba(255,255,255,.14);color:var(--paper);
+    backdrop-filter:blur(4px);
+  }
+
+  .toggle{
+    margin-top:22px;
+    display:flex;align-items:center;gap:14px;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(185,139,255,.22);
+    border-radius:20px;padding:14px 16px;
+    cursor:pointer;user-select:none;
+    transition:background .3s;
+  }
+  .toggle:hover{background:rgba(255,255,255,.07)}
+  .switch{
+    width:56px;height:32px;border-radius:99px;flex:0 0 auto;
+    background:linear-gradient(90deg,#3a2358,#241338);
+    border:1px solid rgba(255,255,255,.12);position:relative;transition:.35s;
+  }
+  .knob{
+    position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff, var(--glow));
+    box-shadow:0 0 14px var(--hot);transition:.35s cubic-bezier(.7,0,.2,1);
+  }
+  .toggle.on .switch{background:linear-gradient(90deg,var(--hot),var(--glow))}
+  .toggle.on .knob{left:29px}
+  .toggle .txt b{
+    display:block;font:700 14px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.2px;
+  }
+  .toggle .txt small{display:block;margin-top:3px;font:400 12px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--glow);opacity:.75}
+
+  .foot{margin-top:20px;text-align:center;font:400 11px/1.4 "Helvetica Neue",Arial,sans-serif;opacity:.45;letter-spacing:.3px}
+</style>
+</head>
+<body>
+  <main class="phone">
+    <div class="brand">
+      <div class="dot"></div>
+      <h1>Blur</h1>
+      <span>MATCH #04</span>
+    </div>
+
+    <p class="pitch">You matched. Now <em>fall for the mind</em> — the face stays blurred until you both mean it.</p>
+
+    <div class="card" id="card">
+      <div class="badge">STILL BLURRED</div>
+      <div class="face"></div>
+      <div class="who">
+        <div class="line">You're talking to</div>
+        <div class="name" id="name">Someone thoughtful</div>
+        <div class="quote" id="quote">"I reread books just to argue with my old self."</div>
+      </div>
+    </div>
+
+    <div class="toggle" id="toggle" role="switch" aria-checked="false" tabindex="0">
+      <div class="switch"><div class="knob"></div></div>
+      <div class="txt">
+        <b id="tlabel">Ask to see them</b>
+        <small id="tsub">Reveal only unlocks when you both tap</small>
+      </div>
+    </div>
+
+    <p class="foot">Blur · conversation before appearance</p>
+  </main>
+
+<script>
+  const card = document.getElementById('card');
+  const toggle = document.getElementById('toggle');
+  const badge = card.querySelector('.badge');
+  const tlabel = document.getElementById('tlabel');
+  const tsub = document.getElementById('tsub');
+  const name = document.getElementById('name');
+  const quote = document.getElementById('quote');
+
+  let on = false;
+  function flip(){
+    on = !on;
+    toggle.classList.toggle('on', on);
+    toggle.setAttribute('aria-checked', on);
+    card.classList.toggle('reveal', on);
+    if(on){
+      badge.textContent = 'THEY TAPPED TOO';
+      tlabel.textContent = 'Coming into focus…';
+      tsub.textContent = 'You both chose to see each other';
+      name.textContent = 'Mara, 29';
+      quote.textContent = '"…and there’s the face behind the words."';
+    } else {
+      badge.textContent = 'STILL BLURRED';
+      tlabel.textContent = 'Ask to see them';
+      tsub.textContent = 'Reveal only unlocks when you both tap';
+      name.textContent = 'Someone thoughtful';
+      quote.textContent = '"I reread books just to argue with my old self."';
+    }
+  }
+  toggle.addEventListener('click', flip);
+  toggle.addEventListener('keydown', e=>{ if(e.key===' '||e.key==='Enter'){e.preventDefault();flip();} });
+</script>
+</body>
+</html>
